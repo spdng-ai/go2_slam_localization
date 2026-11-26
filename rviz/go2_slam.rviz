@@ -1,0 +1,173 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Time
+    Name: Time
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 30
+      Reference Frame: <Fixed Frame>
+      Plane: XY
+    - Class: rviz_default_plugins/TF
+      Name: TF Tree
+      Enabled: true
+      Marker Scale: 0.45
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 3D SLAM Map (/slam/map_3d)
+      Enabled: true
+      Topic:
+        Value: /slam/map_3d
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+      Size (m): 0.05
+      Style: Flat Squares
+      Color Transformer: AxisColor
+      Axis: Z
+      Autocompute Value Bounds: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: 3D Loaded Map (/localization/map_cloud)
+      Enabled: true
+      Topic:
+        Value: /localization/map_cloud
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+      Size (m): 0.05
+      Style: Flat Squares
+      Color Transformer: AxisColor
+      Axis: Z
+      Autocompute Value Bounds: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Aligned Scan (/localization/aligned_scan)
+      Enabled: true
+      Topic:
+        Value: /localization/aligned_scan
+        Reliability Policy: Reliable
+      Size (m): 0.06
+      Style: Flat Squares
+      Color Transformer: FlatColor
+      Color: 0; 255; 100
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Dynamic Obstacles (/localization/dynamic_points)
+      Enabled: true
+      Topic:
+        Value: /localization/dynamic_points
+        Reliability Policy: Reliable
+      Size (m): 0.08
+      Style: Flat Squares
+      Color Transformer: FlatColor
+      Color: 255; 50; 50
+    - Class: rviz_default_plugins/PointCloud2
+      Name: LIO Registered Cloud (/lio/cloud_registered)
+      Enabled: false
+      Topic:
+        Value: /lio/cloud_registered
+        Reliability Policy: Reliable
+      Size (m): 0.04
+      Style: Points
+      Color Transformer: Intensity
+      Channel Name: intensity
+      Autocompute Intensity Bounds: true
+    - Class: rviz_default_plugins/Map
+      Name: 2D Occupancy Grid (/map)
+      Enabled: true
+      Alpha: 0.55
+      Topic:
+        Value: /map
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+    - Class: rviz_default_plugins/LaserScan
+      Name: Projected 2D Scan (/scan)
+      Enabled: true
+      Topic:
+        Value: /scan
+        Reliability Policy: Best Effort
+      Size (m): 0.05
+      Style: Flat Squares
+      Color Transformer: FlatColor
+      Color: 255; 210; 0
+    - Class: rviz_default_plugins/Path
+      Name: SLAM Path (/slam/path)
+      Enabled: true
+      Topic:
+        Value: /slam/path
+        Reliability Policy: Reliable
+      Color: 0; 220; 255
+      Line Style: Lines
+    - Class: rviz_default_plugins/Path
+      Name: Localization Path (/localization/path)
+      Enabled: true
+      Topic:
+        Value: /localization/path
+        Reliability Policy: Reliable
+      Color: 50; 255; 50
+      Line Style: Lines
+    - Class: rviz_default_plugins/Path
+      Name: LIO Odometry Path (/lio/path)
+      Enabled: false
+      Topic:
+        Value: /lio/path
+        Reliability Policy: Reliable
+      Color: 255; 165; 0
+      Line Style: Lines
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: Localized Pose (/localization/pose)
+      Enabled: true
+      Topic:
+        Value: /localization/pose
+        Reliability Policy: Reliable
+      Covariance:
+        Position:
+          Color: 0; 255; 120
+        Orientation:
+          Color: 0; 200; 255
+      Shape: Arrow
+    - Class: rviz_default_plugins/PoseWithCovariance
+      Name: AMCL Pose (/amcl_pose)
+      Enabled: true
+      Topic:
+        Value: /amcl_pose
+        Reliability Policy: Reliable
+      Shape: Arrow
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Loop Closures (/slam/loop_closures)
+      Enabled: true
+      Topic:
+        Value: /slam/loop_closures
+        Reliability Policy: Reliable
+  Global Options:
+    Background Color: 36; 36; 40
+    Fixed Frame: map
+    Frame Rate: 30
+    Use Sim Time: true
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/SetInitialPose
+      Topic:
+        Value: /initialpose
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 18.0
+      Focal Point:
+        X: 0.0
+        Y: 7.5
+        Z: 0.3
+      Pitch: 0.65
+      Yaw: 0.9
+      Target Frame: <Fixed Frame>
+  Value: true
+Window Geometry:
+  Height: 1000
+  Width: 1600

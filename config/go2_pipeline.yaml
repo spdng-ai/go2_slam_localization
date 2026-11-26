@@ -1,0 +1,179 @@
+/**:
+  ros__parameters:
+    use_sim_time: true
+
+sync_calib_node:
+  ros__parameters:
+    use_sim_time: true
+    raw_cloud_topic: "/utlidar/cloud"
+    imu_topic: "/utlidar/imu"
+    odom_topic: "/utlidar/robot_odom"
+    lowstate_topic: "/lowstate"
+
+    # Output synchronized / calibrated topics
+    out_cloud_deskewed_topic: "/go2/cloud_deskewed_base"
+    out_cloud_window_topic: "/go2/cloud_window_base"
+    out_imu_topic: "/go2/imu/data"
+    out_odom_topic: "/go2/odom_kinematic"
+
+    # Frame names
+    odom_frame: "odom"
+    base_frame: "base_link"
+    lidar_frame: "utlidar_lidar"
+    lidar_imu_frame: "utlidar_imu"
+    body_imu_frame: "imu_link"
+    laser_frame: "laser_frame"
+
+    # Exact calibrated T_base_lidar (verified via SVD against /utlidar/cloud <-> /utlidar/cloud_base)
+    lidar_extrinsic_t: [0.28216, 0.0, -0.02467]
+    lidar_extrinsic_rpy: [3.141593, 0.261593, -3.141593]
+
+    # Exact calibrated R_base_utlidar_imu (recovered via gyro correlation + gravity check)
+    # Accounts for -121.9 deg PCB rotation around Z inside L1 lidar housing + 15 deg chin pitch
+    imu_extrinsic_R: [0.511560, -0.820394,  0.255460,
+                     -0.848566, -0.529090,  0.000117,
+                      0.135065, -0.216835, -0.966820]
+
+    # Stationary bias & gravity calibration at bag start
+    # bag_for_mapping stationary: ~3.12s; bag_for_localization stationary: ~1.01s
+    calib_duration_sec: 0.85
+    calib_motion_vel_thresh: 0.06
+    calib_motion_gyro_thresh: 0.12
+    gravity_norm: 9.81
+
+    # Self-body filter & range bounds (in base_link)
+    min_range: 0.22
+    max_range: 25.0
+    self_filter_x: 0.45
+    self_filter_y: 0.28
+    self_filter_z_min: -0.40
+    self_filter_z_max: 0.16
+
+    # Sliding-window scan accumulation for sparse 4D Unitree L1 scans
+    window_scan_count: 4
+    slip_foot_force_min: 15.0
+    slip_imu_gyro_diff_thresh: 0.45
+
+lio_iekf_node:
+  ros__parameters:
+    use_sim_time: true
+    cloud_topic: "/go2/cloud_deskewed_base"
+    imu_topic: "/go2/imu/data"
+    odom_topic: "/go2/odom_kinematic"
+
+    out_odom_topic: "/lio/odom"
+    out_path_topic: "/lio/path"
+    out_cloud_topic: "/lio/cloud_registered"
+
+    odom_frame: "odom"
+    base_frame: "base_link"
+    publish_tf: true
+
+    # iEKF state & noise parameters
+    max_iekf_iters: 4
+    local_map_voxel_size: 0.10
+    local_map_window_scans: 25
+    scan_downsample_voxel: 0.08
+    plane_min_points: 5
+    plane_max_dist: 0.75
+    plane_fit_residual_thresh: 0.10
+
+    # IMU process noise
+    gyr_noise_std: 0.015
+    acc_noise_std: 0.15
+    gyr_bias_rw_std: 0.0005
+    acc_bias_rw_std: 0.002
+
+    # LiDAR measurement noise & corridor degeneracy guard
+    lidar_point_std: 0.04
+    degeneracy_eigen_thresh: 22.0
+    degeneracy_damping: 0.05
+
+    # Kinematic odometry fusion (body velocity + yaw rate consistency)
+    use_kinematic_odom: true
+    kinematic_vel_std: 0.08
+    kinematic_max_vel_jump: 1.5
+
+gtsam_pose_graph_node:
+  ros__parameters:
+    use_sim_time: true
+    odom_topic: "/lio/odom"
+    cloud_topic: "/go2/cloud_deskewed_base"
+
+    map_frame: "map"
+    odom_frame: "odom"
+    base_frame: "base_link"
+    publish_tf: true
+
+    # Keyframe selection
+    keyframe_dist_thresh: 0.35
+    keyframe_angle_thresh_deg: 12.0
+
+    # Scan Context + ICP loop closure
+    sc_num_rings: 20
+    sc_num_sectors: 60
+    sc_min_radius: 0.4
+    sc_max_radius: 15.0
+    sc_dist_thresh: 0.32
+    loop_exclude_recent_kf: 20
+    loop_search_submap_radius: 5
+    icp_max_corr_dist: 0.6
+    icp_fitness_thresh: 0.18
+    loop_closure_cooldown_kf: 5
+
+    # Dynamic object / human removal (voxel persistence + ray clearing)
+    map_voxel_size: 0.08
+    dynamic_ray_voxel_size: 0.12
+    min_static_hits: 2
+    min_static_occupancy_ratio: 0.42
+    enable_sor_filter: true
+
+    # 2D Occupancy Grid projection
+    grid_resolution: 0.05
+    grid_z_min: 0.12
+    grid_z_max: 1.45
+    grid_free_space_raytrace: true
+
+    # Map persistence
+    map_save_dir: "/ros2_ws/maps/go2_room"
+    save_on_shutdown: true
+
+ndt_localization_node:
+  ros__parameters:
+    use_sim_time: true
+    cloud_topic: "/go2/cloud_deskewed_base"
+    odom_topic: "/lio/odom"
+    initialpose_topic: "/initialpose"
+
+    map_frame: "map"
+    odom_frame: "odom"
+    base_frame: "base_link"
+    publish_tf: true
+
+    # Pre-built map artifacts from mapping phase
+    map_pcd_path: "/ros2_ws/maps/go2_room/map_3d.pcd"
+    scan_context_db_path: "/ros2_ws/maps/go2_room/keyframes_sc.txt"
+
+    # Global relocalization on startup
+    auto_global_relocalize: true
+    relocalize_accum_scans: 5
+    sc_relocalize_top_k: 4
+
+    # Real-time 3D NDT + ICP tracking
+    scan_accum_count: 2
+    scan_voxel_size: 0.08
+    map_voxel_size: 0.10
+    ndt_resolution: 0.55
+    ndt_step_size: 0.10
+    ndt_epsilon: 0.01
+    ndt_max_iterations: 28
+    use_icp_refine: true
+    icp_refine_max_corr: 0.35
+    icp_refine_max_iters: 8
+
+    # Dynamic obstacle rejection (people walking in localization bag)
+    dynamic_reject_dist: 0.38
+    min_static_inlier_ratio: 0.30
+    max_corr_fitness: 0.35
+    max_pose_jump_m: 1.2
+    max_yaw_jump_rad: 0.65
